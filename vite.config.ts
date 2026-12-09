@@ -8,6 +8,7 @@ const apiPort = Number(process.env.MC_PORT ?? 4280);
 
 export default defineConfig({
   plugins: [react()],
+  define: { __STANDALONE__: 'false' },
   build: { outDir: 'dist/client', emptyOutDir: true },
   server: {
     port: 5173,

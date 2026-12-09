@@ -255,6 +255,7 @@ function NewProject({ models, onStarted }: { models: ModelChoice[]; onStarted: (
   const [model, setModel] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const startBtn = useRef<HTMLButtonElement>(null);
 
   if (!open) {
     return (
@@ -270,9 +271,9 @@ function NewProject({ models, onStarted }: { models: ModelChoice[]; onStarted: (
     );
   }
 
-  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const button = rectOf(e.currentTarget.querySelector('button[type="submit"]'));
+  const submit = async () => {
+    if (busy || !cwd.trim() || !text.trim()) return;
+    const button = rectOf(startBtn.current);
     setBusy(true);
     setError(null);
     try {
@@ -290,15 +291,34 @@ function NewProject({ models, onStarted }: { models: ModelChoice[]; onStarted: (
   };
 
   return (
-    <form className="newproject newproject-open" onSubmit={submit}>
+    <div className="newproject newproject-open" role="group" aria-label="Start a project">
       <h3>Start a project</h3>
       <label className="field">
         Folder path
-        <input className="input mono" value={cwd} onChange={(e) => setCwd(e.target.value)} placeholder="C:\Users\you\code\my-app" autoFocus required spellCheck={false} />
+        <input
+          className="input mono"
+          value={cwd}
+          onChange={(e) => setCwd(e.target.value)}
+          placeholder="C:\Users\you\code\my-app"
+          autoFocus
+          spellCheck={false}
+          onKeyDown={(e) => e.key === 'Enter' && void submit()}
+        />
       </label>
       <label className="field">
         First message to Claude
-        <textarea className="textarea" value={text} onChange={(e) => setText(e.target.value)} placeholder="What should Claude work on?" required />
+        <textarea
+          className="textarea"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="What should Claude work on?"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              void submit();
+            }
+          }}
+        />
       </label>
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="row end">
@@ -308,8 +328,10 @@ function NewProject({ models, onStarted }: { models: ModelChoice[]; onStarted: (
           ))}
         </select>
         <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Cancel</button>
-        <button type="submit" className="btn go" disabled={busy || !cwd.trim() || !text.trim()}>{busy ? 'Starting…' : 'Start thread'}</button>
+        <button type="button" ref={startBtn} className="btn go" disabled={busy || !cwd.trim() || !text.trim()} onClick={() => void submit()}>
+          {busy ? 'Starting…' : 'Start thread'}
+        </button>
       </div>
-    </form>
+    </div>
   );
 }

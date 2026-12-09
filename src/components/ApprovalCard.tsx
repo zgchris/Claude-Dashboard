@@ -49,26 +49,20 @@ export function ApprovalCard({ approval: a }: Props) {
       ) : null}
       {a.detail && <pre className="codebox">{a.detail}</pre>}
       {denying ? (
-        <form
-          className="composer"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void decide('deny', note);
-          }}
-        >
+        <div className="composer">
           <label className="field">
             Tell Claude what to do instead (optional)
             <textarea className="textarea" value={note} onChange={(e) => setNote(e.target.value)} autoFocus placeholder="For example: run only the unit tests" />
           </label>
           <div className="approval-actions">
-            <button type="submit" className="btn warn" disabled={busy}>
+            <button type="button" className="btn warn" disabled={busy} onClick={() => void decide('deny', note)}>
               Deny
             </button>
             <button type="button" className="btn ghost" onClick={() => setDenying(false)} disabled={busy}>
               Back
             </button>
           </div>
-        </form>
+        </div>
       ) : (
         <div className="approval-actions">
           <button type="button" className="btn go" onClick={() => void decide('allow')} disabled={busy}>

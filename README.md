@@ -66,6 +66,17 @@ npm start
 Both print the address to open, `http://localhost:4280` by default. To use
 another port, add `-- --port 4281` to the command.
 
+### The demo as a standalone page
+
+```bash
+npm run build:artifact
+```
+
+This builds the demo into `dist-artifact/` as a self-contained page, with the
+made-up projects running inside the page and no server. You can host it
+anywhere static, for example as a Claude artifact. It can't show real sessions
+or run Claude: that needs the local server.
+
 ## Replying, approvals and questions
 
 Replies go through Anthropic's Agent SDK, which runs Claude Code itself and
@@ -176,3 +187,4 @@ npm run typecheck
 | `server/auth.ts`, `server/tls.ts` | Network mode's passcode, logins and certificate |
 | `src/` | The page (React): lamps, front wall, consoles, thread panel |
 | `src/lib/fx.ts` | The celebration effects: GO stamp, confetti, rocket |
+| `src/standalone/` | The in-page demo for `npm run build:artifact`, with small stand-ins for the Node modules it uses |

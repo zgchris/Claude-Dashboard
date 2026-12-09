@@ -11,6 +11,7 @@
     "dev": "concurrently -k -n server,client -c green,cyan \"tsx watch server/index.ts\" \"vite\"",
     "dev:demo": "concurrently -k -n server,client -c green,cyan \"tsx watch server/index.ts --demo\" \"vite\"",
     "build": "vite build",
+    "build:artifact": "vite build --config vite.artifact.config.ts",
     "start": "vite build && tsx server/index.ts",
     "demo": "vite build && tsx server/index.ts --demo",
     "setup-network": "tsx server/scripts/setupNetwork.ts",

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Board, Meta, RunState, ServerEvent, ThreadStatus, ThreadSummary } from '../../shared/types';
 import { api } from './api';
+import { standaloneTransport } from './standalone';
 import { askNotificationPermission, chime, notify, setTitleCount } from './alerts';
 import { NEEDS_YOU, STATUS_LABEL } from './format';
 
@@ -39,7 +40,8 @@ export function useMission(onOpenThread: (id: string) => void) {
   const [connected, setConnected] = useState(false);
   const [runs, setRuns] = useState<Record<string, RunState>>({});
   const [prefs, setPrefs] = useState<Prefs>(() => ({
-    theme: stored<Theme>('mc.theme', 'dark'),
+    // As an artifact, start in whichever theme the Claude app is showing.
+    theme: stored<Theme>('mc.theme', __STANDALONE__ && document.documentElement.dataset.theme === 'light' ? 'daylight' : 'dark'),
     sound: stored<string>('mc.sound', 'on') === 'on',
     notifications: stored<string>('mc.notifications', 'off') === 'on',
   }));
@@ -95,16 +97,7 @@ export function useMission(onOpenThread: (id: string) => void) {
   // The live connection.
   useEffect(() => {
     if (!meta || meta.authRequired) return;
-    const es = new EventSource('/api/events');
-    es.onopen = () => setConnected(true);
-    es.onerror = () => setConnected(false);
-    es.onmessage = (msg) => {
-      let ev: ServerEvent;
-      try {
-        ev = JSON.parse(msg.data);
-      } catch {
-        return;
-      }
+    const handle = (ev: ServerEvent) => {
       if (ev.type === 'board') onBoard(ev.board);
       else if (ev.type === 'run') setRuns((r) => ({ ...r, [ev.threadId]: ev.run }));
       else if (ev.type === 'run-started') {
@@ -113,6 +106,29 @@ export function useMission(onOpenThread: (id: string) => void) {
           startedRuns.current.delete(ev.runId);
           cb(ev.threadId);
         }
+      }
+    };
+    if (__STANDALONE__) {
+      let off = () => {};
+      let gone = false;
+      void standaloneTransport().then((t) => {
+        if (gone) return;
+        setConnected(true);
+        off = t.subscribe(handle);
+      });
+      return () => {
+        gone = true;
+        off();
+      };
+    }
+    const es = new EventSource('/api/events');
+    es.onopen = () => setConnected(true);
+    es.onerror = () => setConnected(false);
+    es.onmessage = (msg) => {
+      try {
+        handle(JSON.parse(msg.data));
+      } catch {
+        /* not an event */
       }
     };
     return () => es.close();

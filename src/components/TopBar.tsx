@@ -105,7 +105,7 @@ export function TopBar(p: Props) {
         >
           <SoundIcon on={p.prefs.sound} />
         </button>
-        {notificationsSupported() && (
+        {notificationsSupported() && !__STANDALONE__ && (
           <button
             type="button"
             className="icon-btn"

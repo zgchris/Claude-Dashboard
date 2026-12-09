@@ -285,14 +285,9 @@ function Composer({ models, placeholder, action, send }: { models: ModelChoice[]
     }
   };
 
+  // A div, not a <form>: inside a sandboxed frame (as an artifact) form submission can be blocked outright.
   return (
-    <form
-      className="composer"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void submit();
-      }}
-    >
+    <div className="composer">
       <textarea
         ref={area}
         className="textarea"
@@ -315,10 +310,10 @@ function Composer({ models, placeholder, action, send }: { models: ModelChoice[]
             <option key={m.value} value={m.value}>{m.label}</option>
           ))}
         </select>
-        <button type="submit" className="btn go" disabled={busy || !text.trim()} ref={sendBtn}>
+        <button type="button" className="btn go" disabled={busy || !text.trim()} ref={sendBtn} onClick={() => void submit()}>
           {busy ? 'Sending…' : action}
         </button>
       </div>
-    </form>
+    </div>
   );
 }

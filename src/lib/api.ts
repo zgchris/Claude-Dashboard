@@ -1,4 +1,5 @@
 import type { Board, DecisionBody, Meta, ThreadDetail, ThreadSummary } from '../../shared/types';
+import { standaloneTransport } from './standalone';
 
 export class ApiError extends Error {
   constructor(
@@ -10,6 +11,15 @@ export class ApiError extends Error {
 }
 
 async function call<T>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
+  if (__STANDALONE__) {
+    const t = await standaloneTransport();
+    try {
+      return (await t.request(init?.method ?? 'GET', path, init?.json)) as T;
+    } catch (e) {
+      const err = e as { message?: string; status?: number };
+      throw new ApiError(err.message ?? String(e), err.status ?? 500);
+    }
+  }
   const headers: Record<string, string> = { 'x-mission-control': '1' };
   let body = init?.body;
   if (init?.json !== undefined) {
